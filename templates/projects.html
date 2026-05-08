@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>내 프로젝트</h1>
+<form action="/app/projects" method="post">
+  <label>새 프로젝트 이름 <input type="text" name="name" required></label>
+  <button type="submit">추가</button>
+</form>
+<hr>
+{% if projects %}
+  {% for p in projects %}
+    <div class="item">
+      <a href="/app/projects/{{ p.id }}">{{ p.name }}</a>
+      <span style="color:#888"> · 할 일 {{ p.todos|length }}개</span>
+    </div>
+  {% endfor %}
+{% else %}
+  <p>아직 프로젝트가 없습니다.</p>
+{% endif %}
+{% endblock %}

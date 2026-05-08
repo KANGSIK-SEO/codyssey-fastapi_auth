@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Todo App{% endblock %}</title>
+  <style>
+    body { font-family: sans-serif; max-width: 720px; margin: 2em auto; padding: 0 1em; }
+    nav { display: flex; gap: 1em; align-items: center; }
+    nav .spacer { flex: 1; }
+    .err { color: #b00; }
+    .item { padding: 0.5em 0; border-bottom: 1px solid #eee; }
+    button, .btn { padding: 0.4em 0.8em; }
+    .done { text-decoration: line-through; color: #888; }
+    form.inline { display: inline; }
+    label { display: block; margin: 0.6em 0 0.2em; }
+    input[type=text], input[type=password] { width: 100%; padding: 0.5em; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/">홈</a>
+    {% if user %}
+      <a href="/app/projects">내 프로젝트</a>
+      <span class="spacer"></span>
+      <span>{{ user.username }}님</span>
+      <form class="inline" action="/logout" method="post"><button>로그아웃</button></form>
+    {% else %}
+      <span class="spacer"></span>
+      <a href="/login">로그인</a>
+    {% endif %}
+  </nav>
+  <hr>
+  {% block content %}{% endblock %}
+</body>
+</html>

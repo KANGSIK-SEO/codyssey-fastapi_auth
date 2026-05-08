@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>로그인</h1>
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+<form action="/login" method="post">
+  <label>아이디 <input type="text" name="username" required></label>
+  <label>비밀번호 <input type="password" name="password" required></label>
+  <button type="submit">로그인</button>
+</form>
+<p style="color:#888">테스트: alice / pw</p>
+{% endblock %}

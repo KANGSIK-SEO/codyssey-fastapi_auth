@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Todo Auth App</h1>
+<p>프로젝트와 할 일을 관리합니다. 1:N 연관관계와 상태 변경(todo↔done)을 보여주는 학습용 앱입니다.</p>
+{% if user %}
+  <p>환영합니다, <strong>{{ user.username }}</strong>님. <a href="/app/projects">프로젝트 보러가기</a></p>
+{% else %}
+  <p><a href="/login">로그인</a> 하세요. (테스트 계정: alice / pw)</p>
+{% endif %}
+{% endblock %}

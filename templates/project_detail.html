@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ project.name }}</h1>
+<p style="color:#888">소유: {{ project.owner.username }}</p>
+<form action="/app/projects/{{ project.id }}/todos" method="post">
+  <label>새 할 일 <input type="text" name="title" required></label>
+  <button type="submit">추가</button>
+</form>
+<hr>
+<h2>할 일</h2>
+{% if project.todos %}
+  {% for t in project.todos %}
+    <div class="item">
+      <span class="{% if t.status == 'done' %}done{% endif %}">{{ t.title }}</span>
+      <form class="inline" action="/app/todos/{{ t.id }}/toggle" method="post">
+        <button>{{ '되돌리기' if t.status == 'done' else '완료' }}</button>
+      </form>
+      <span style="color:#888">[{{ t.status }}]</span>
+    </div>
+  {% endfor %}
+{% else %}
+  <p>할 일이 없습니다.</p>
+{% endif %}
+<p><a href="/app/projects">목록으로</a></p>
+{% endblock %}
