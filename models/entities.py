@@ -15,6 +15,8 @@ Base = declarative_base()
 
 
 class User(Base):
+    """로그인하는 사용자."""
+
     __tablename__ = "user"
     id = Column(Integer, primary_key=True)
     username = Column(String, unique=True, nullable=False)
@@ -24,11 +26,14 @@ class User(Base):
     projects = relationship(
         "Project",
         back_populates="owner",
-        cascade="all, delete-orphan",  # 사용자 삭제 시 그 사람의 프로젝트도 모두 삭제. 데이터 고립 방지.
+        # 사용자 삭제 시 그 사람의 프로젝트도 모두 삭제. 데이터 고립 방지.
+        cascade="all, delete-orphan",
     )
 
 
 class Project(Base):
+    """사용자가 소유하는 프로젝트."""
+
     __tablename__ = "project"
     id = Column(Integer, primary_key=True)
     name = Column(String, nullable=False)
@@ -45,6 +50,8 @@ class Project(Base):
 
 
 class Todo(Base):
+    """프로젝트에 속한 할 일."""
+
     __tablename__ = "todo"
     id = Column(Integer, primary_key=True)
     project_id = Column(Integer, ForeignKey("project.id"), nullable=False)

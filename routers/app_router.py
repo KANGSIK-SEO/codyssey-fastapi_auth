@@ -1,5 +1,7 @@
 """보호 라우트 (로그인 필수)."""
 
+from contextlib import suppress
+
 from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
@@ -21,6 +23,7 @@ def _login_redirect():
 
 @router.get("/projects")
 def list_projects(request: Request, db: Session = Depends(get_db)):
+    """내 프로젝트 목록 화면을 보여준다."""
     user = get_current_user(request, db)
     if user is None:
         return _login_redirect()
@@ -35,15 +38,14 @@ def list_projects(request: Request, db: Session = Depends(get_db)):
 def create_project(
     request: Request, name: str = Form(""), db: Session = Depends(get_db)
 ):
+    """프로젝트를 만들고 목록으로 돌아간다."""
     user = get_current_user(request, db)
     if user is None:
         return _login_redirect()
     svc = ProjectService(ProjectRepo(db))
-    try:
+    # 단순화: 잘못된 입력은 그냥 목록으로 (현업이라면 에러 표시)
+    with suppress(ValueError):
         svc.create_for(user.id, name)
-    except ValueError:
-        # 단순화: 잘못된 입력은 그냥 목록으로 (현업이라면 에러 표시)
-        pass
     return RedirectResponse(
         url="/app/projects", status_code=HTTP_303_SEE_OTHER
     )
@@ -51,6 +53,10 @@ def create_project(
 
 @router.get("/projects/{pid}")
 def project_detail(request: Request, pid: int, db: Session = Depends(get_db)):
+    """내 프로젝트의 상세 화면을 보여준다.
+
+    없거나 남의 프로젝트이면 404 화면을 보여준다.
+    """
     user = get_current_user(request, db)
     if user is None:
         return _login_redirect()
@@ -72,6 +78,7 @@ def add_todo(
     title: str = Form(""),
     db: Session = Depends(get_db),
 ):
+    """내 프로젝트에 할 일을 추가하고 상세 화면으로 돌아간다."""
     user = get_current_user(request, db)
     if user is None:
         return _login_redirect()
@@ -80,10 +87,8 @@ def add_todo(
     if project is None:
         return _login_redirect()
     tsvc = TodoService(TodoRepo(db))
-    try:
+    with suppress(ValueError):
         tsvc.add(pid, title)
-    except ValueError:
-        pass
     return RedirectResponse(
         url=f"/app/projects/{pid}", status_code=HTTP_303_SEE_OTHER
     )
@@ -91,6 +96,7 @@ def add_todo(
 
 @router.post("/todos/{tid}/toggle")
 def toggle_todo(request: Request, tid: int, db: Session = Depends(get_db)):
+    """할 일의 완료 상태를 바꾸고 프로젝트 화면으로 돌아간다."""
     user = get_current_user(request, db)
     if user is None:
         return _login_redirect()

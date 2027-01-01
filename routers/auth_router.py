@@ -16,6 +16,7 @@ templates = Jinja2Templates(directory="templates")
 
 @router.get("/login")
 def login_form(request: Request):
+    """로그인 화면을 보여준다."""
     return templates.TemplateResponse(request, "login.html", {"error": None})
 
 
@@ -26,6 +27,7 @@ def login(
     password: str = Form(...),
     db: Session = Depends(get_db),
 ):
+    """아이디와 비밀번호를 확인하고 세션에 사용자 정보를 저장한다."""
     svc = AuthService(UserRepo(db))
     user = svc.login(username, password)
     if user is None:
@@ -44,5 +46,6 @@ def login(
 
 @router.post("/logout")
 def logout(request: Request):
+    """세션을 비우고 홈으로 보낸다."""
     request.session.clear()
     return RedirectResponse(url="/", status_code=HTTP_303_SEE_OTHER)

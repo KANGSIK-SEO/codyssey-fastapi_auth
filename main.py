@@ -1,7 +1,9 @@
-"""앱 엔트리. uvicorn main:app --reload"""
+"""앱 엔트리.
+
+실행: uvicorn main:app --reload
+"""
 
 from fastapi import Depends, FastAPI, Request
-from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 from starlette.middleware.sessions import SessionMiddleware
@@ -25,6 +27,7 @@ templates = Jinja2Templates(directory="templates")
 
 @app.on_event("startup")
 def on_startup():
+    """서버가 시작될 때 테이블과 시드 계정을 준비한다."""
     init_db()
     # 학습용 시드 계정: alice / pw
     from database import SessionLocal
@@ -40,5 +43,6 @@ def on_startup():
 
 @app.get("/")
 def home(request: Request, db: Session = Depends(get_db)):
+    """홈 화면을 보여준다."""
     user = get_current_user(request, db)
     return templates.TemplateResponse(request, "home.html", {"user": user})
