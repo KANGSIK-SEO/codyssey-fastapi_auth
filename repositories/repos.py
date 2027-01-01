@@ -1,4 +1,5 @@
 """데이터 접근 계층."""
+
 from sqlalchemy.orm import Session
 
 from models.entities import Project, Todo, User
@@ -24,8 +25,12 @@ class ProjectRepo:
         self.db = db
 
     def list_for_user(self, user_id: int):
-        return self.db.query(Project).filter(Project.owner_id == user_id) \
-            .order_by(Project.created_at.desc()).all()
+        return (
+            self.db.query(Project)
+            .filter(Project.owner_id == user_id)
+            .order_by(Project.created_at.desc())
+            .all()
+        )
 
     def get(self, project_id: int):
         return self.db.query(Project).filter(Project.id == project_id).first()

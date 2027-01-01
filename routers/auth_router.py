@@ -1,4 +1,5 @@
 """공개 라우트 (로그인/로그아웃)."""
+
 from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
@@ -19,19 +20,26 @@ def login_form(request: Request):
 
 
 @router.post("/login")
-def login(request: Request, username: str = Form(...), password: str = Form(...),
-          db: Session = Depends(get_db)):
+def login(
+    request: Request,
+    username: str = Form(...),
+    password: str = Form(...),
+    db: Session = Depends(get_db),
+):
     svc = AuthService(UserRepo(db))
     user = svc.login(username, password)
     if user is None:
         return templates.TemplateResponse(
-            request, "login.html",
+            request,
+            "login.html",
             {"error": "아이디 또는 비밀번호가 잘못되었습니다."},
             status_code=400,
         )
     request.session["user_id"] = user.id
     request.session["username"] = user.username
-    return RedirectResponse(url="/app/projects", status_code=HTTP_303_SEE_OTHER)
+    return RedirectResponse(
+        url="/app/projects", status_code=HTTP_303_SEE_OTHER
+    )
 
 
 @router.post("/logout")

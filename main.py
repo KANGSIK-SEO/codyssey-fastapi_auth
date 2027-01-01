@@ -1,4 +1,5 @@
 """앱 엔트리. uvicorn main:app --reload"""
+
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
@@ -12,7 +13,10 @@ from routers.app_router import router as app_router
 from routers.auth_router import router as auth_router
 
 app = FastAPI(title="Todo Auth App")
-app.add_middleware(SessionMiddleware, secret_key="codyssey-session-secret-please-change-in-prod")
+app.add_middleware(
+    SessionMiddleware,
+    secret_key="codyssey-session-secret-please-change-in-prod",
+)
 app.include_router(auth_router)
 app.include_router(app_router)
 
@@ -24,6 +28,7 @@ def on_startup():
     init_db()
     # 학습용 시드 계정: alice / pw
     from database import SessionLocal
+
     db = SessionLocal()
     try:
         if not db.query(User).filter(User.username == "alice").first():

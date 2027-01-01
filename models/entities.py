@@ -5,6 +5,7 @@
 - Project 1:N Todo (한 프로젝트에 여러 할 일)
 - 상태 변경 로직: Todo.status (todo → done / 토글)
 """
+
 from datetime import datetime
 
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String
@@ -21,7 +22,8 @@ class User(Base):
 
     # 양방향: User.projects ↔ Project.owner
     projects = relationship(
-        "Project", back_populates="owner",
+        "Project",
+        back_populates="owner",
         cascade="all, delete-orphan",  # 사용자 삭제 시 그 사람의 프로젝트도 모두 삭제. 데이터 고립 방지.
     )
 
@@ -36,7 +38,8 @@ class Project(Base):
     owner = relationship("User", back_populates="projects")
     # Project 삭제 시 그 안의 Todo도 함께 삭제 (자식이 부모 없이 존재 불가).
     todos = relationship(
-        "Todo", back_populates="project",
+        "Todo",
+        back_populates="project",
         cascade="all, delete-orphan",
     )
 
